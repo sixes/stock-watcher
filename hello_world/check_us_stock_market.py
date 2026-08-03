@@ -12,11 +12,15 @@ TICKER_TO_NAME = {
     'META': '脸书', 'TSLA': '特斯拉', 'COST': '好市多', 'GOOGL': '谷歌A', 'NFLX': '奈飞',
     'GOOG': '谷歌C', 'WMT': '沃尔玛', 'ASML': '阿斯麦', 'TSM': '台积电', 'MAGS': '麦格斯',
     'QQQ': '纳指ETF', 'TQQQ': '纳指三倍', 'VOO': '标普ETF', 'SPY': '标普500', 'MGK': '成长ETF',
-    'SPLG': '标普低价', 'FNGB': '金融ETF', 'TEXL': '科技三倍', 'MSFU': '微软 2X',
+    'SPYM': '标普低价', 'FNGB': '金融ETF', 'TECL': '科技三倍', 'MSFU': '微软 2X',
     'TSLL': '特斯拉三倍', 'NVDU': '英伟达三倍', 'QULL': '纳指三倍', 'SPXL': '标普三倍',
     'ROM': '科技双倍', 'QLD': '纳指双倍', 'SSO': '标普双倍', 'UPRO': '标普三倍',
     'TECL': '科技三倍', 'SOXL': '半导体三倍','QQQU':'QQQ 2X','UGL':'Gold 2X','GDXU': 'Gold 3X',
-    'DFEN': 'Def 3X', 'FNGU': 'FANG+ 3X'
+    'DFEN': 'Def 3X', 'FNGU': 'FANG+ 3X', 'MAGX': 'Mag7 2X', 'IBIT': 'Bitcoin', 'DRAM': 'Memory',
+    'MARS': 'MARS', 'GGLL': 'GOOG 2X', 'KORU': 'KOR 3X', 'UCO': 'Oil 2X', 'USO': 'USO', 'BNO':'BNO',
+    'RMA': 'RAM', 'SPCX': 'SPCX', 'SPAX': 'SPAX', 'SPAL': 'SPAL', 'SPCU': 'SPCU', 'SPCH': 'SPCH',
+    'SSPC': 'SSPC', 'EWJ': 'MSCI JP', 'EWT': 'MSCI Taiwan', 'EWY': 'MSCI Korea', 'QQQM': 'QQQM',
+    'MU': 'MU', 'SKHY': 'SKHY', 'SMH': 'SMH', 'PSI': 'PSI', 'SOXX': 'SOXX'
 }
 
 def check_us_stock_market():
@@ -24,8 +28,10 @@ def check_us_stock_market():
     observe_list = (
     'AAPL', 'NVDA', 'MSFT', 'AMZN', 'AVGO', 'META', 'TSLA', 'COST', 'GOOGL', 'NFLX',
     'GOOG', 'WMT', 'ASML', 'TSM', 'MAGS', 'QQQ', 'TQQQ', 'VOO', 'SPY', 'MGK',
-    'SPLG', 'FNGB', 'TEXL', 'MSFU', 'TSLL', 'NVDU', 'QULL', 'SPXL', 'ROM', 'QLD',
-    'SSO', 'UPRO', 'TECL', 'SOXL', 'QQQU', 'UGL', 'GDXU', 'DFEN', 'FNGU')
+    'SPYM', 'FNGB', 'MSFU', 'TSLL', 'NVDU', 'QULL', 'SPXL', 'ROM', 'QLD',
+    'SSO', 'UPRO', 'TECL', 'SOXL', 'QQQU', 'UGL', 'GDXU', 'DFEN', 'FNGU', 'MAGX', 
+    'IBIT', 'DRAM', 'MARS', 'GGLL', 'KORU', 'UCO', 'USO', 'BNO', 'RAM', 'SPCX', 'SPAX',
+    'SPAL', 'SPCU', 'SPCH', 'SSPC', 'EWJ', 'EWT', 'EWY', 'QQQM', 'MU', 'SKHY', 'SMH', 'PSI', 'SOXX')
     i = 0
     alerts = []  # List to store alert messages
     results = []  # List to store results as (ticker, closing price, change percentage, chg_pct_so_far)
