@@ -1,10 +1,47 @@
 import akshare as ak
 import logging
+import re
+import requests
 from datetime import datetime
 from db import save_stock_px_changed
 
 logger = logging.getLogger(__name__)
 logger.setLevel(level=logging.INFO)
+
+SINA_HQ_URL = "https://hq.sinajs.cn/list="
+QUOTE_PATTERN = re.compile(r'hq_str_rt_hk(\d+)="([^"]*)"')
+
+
+def fetch_realtime_quotes(tickers):
+    """Latest same-day quotes from Sina, whose daily history lags one trading day."""
+    try:
+        response = requests.get(
+            SINA_HQ_URL + ",".join("rt_hk" + t for t in tickers),
+            headers={"Referer": "https://finance.sina.com.cn"},
+            timeout=15,
+        )
+        response.encoding = "gbk"
+        body = response.text
+    except Exception as exc:
+        logger.warning(f"realtime quote fetch failed: {exc}")
+        return {}
+
+    quotes = {}
+    for ticker, payload in QUOTE_PATTERN.findall(body):
+        fields = payload.split(",")
+        if len(fields) < 18:
+            continue
+        try:
+            last_px = float(fields[6])
+            high_px = float(fields[4])
+            quote_date = datetime.strptime(fields[17], "%Y/%m/%d").date()
+        except ValueError:
+            continue
+        if last_px <= 0:
+            continue
+        quotes[ticker] = (quote_date, last_px, high_px)
+    return quotes
+
 
 def check_hk_stock_market():
     observe_list = ('00700', '09988', '09618', '03690', '09999', '00300', '02800', '03188', '03074', '02840', '02823', '03110',
@@ -14,18 +51,23 @@ def check_hk_stock_market():
     alerts = []  # List to store alert messages
     results = []  # List to store results as (ticker, name, closing price, change percentage, chg_pct_so_far)
     current_date = datetime.now().strftime('%Y-%m-%d')
+    quotes = fetch_realtime_quotes(observe_list)
 
     for index, ticker in enumerate(observe_list):
         name = observe_name[index]
         daily = ak.stock_hk_daily(symbol=ticker, adjust='qfq')
         # Get the latest and previous closing prices
-        latest_day_data = daily.tail(1)
-        latest_closing_px = latest_day_data.iat[0, 4]  # Latest closing price
-        previous_closing_px = daily.iloc[-2].iat[4]    # Previous closing price
-        logger.info(f"latest closing px: {latest_closing_px} ticker: {ticker}")
+        latest_closing_px = daily.iloc[-1].iat[4]
+        previous_closing_px = daily.iloc[-2].iat[4]
+        highest_px = daily.high.max()
 
-        highest_day_data = daily[daily.high == daily.high.max()]
-        highest_px = highest_day_data.iat[0, 2]
+        quote = quotes.get(ticker)
+        if quote and quote[0] > daily.iloc[-1].iat[0]:
+            previous_closing_px = latest_closing_px
+            latest_closing_px = quote[1]
+            highest_px = max(highest_px, quote[2])
+
+        logger.info(f"latest closing px: {latest_closing_px} ticker: {ticker}")
 
         # Calculate change percentage
         change_percentage = ((latest_closing_px - previous_closing_px) / previous_closing_px) * 100
