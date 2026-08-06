@@ -1,10 +1,29 @@
 import akshare as ak
 import logging
+import os
 from datetime import datetime
 from db import save_stock_px_changed
 
 logger = logging.getLogger(__name__)
 logger.setLevel(level=logging.DEBUG)
+
+DEFAULT_INDEX_ALERT_THRESHOLDS = 'QQQ:10,SPY:5'
+
+
+def load_index_alert_thresholds():
+    """Parse US_INDEX_ALERT_THRESHOLDS ("QQQ:10,SPY:5") into {ticker: drop_pct}."""
+    thresholds = {}
+    raw = os.getenv('US_INDEX_ALERT_THRESHOLDS', DEFAULT_INDEX_ALERT_THRESHOLDS)
+    for entry in raw.split(','):
+        entry = entry.strip()
+        if not entry:
+            continue
+        ticker, _, pct = entry.partition(':')
+        try:
+            thresholds[ticker.strip().upper()] = abs(float(pct))
+        except ValueError:
+            logger.warning(f"Ignoring invalid index alert threshold: {entry}")
+    return thresholds
 
 # Add a mapping of tickers to Chinese short names
 TICKER_TO_NAME = {
@@ -20,7 +39,7 @@ TICKER_TO_NAME = {
     'MARS': 'MARS', 'GGLL': 'GOOG 2X', 'KORU': 'KOR 3X', 'UCO': 'Oil 2X', 'USO': 'USO', 'BNO':'BNO',
     'RMA': 'RAM', 'SPCX': 'SPCX', 'SPAX': 'SPAX', 'SPAL': 'SPAL', 'SPCU': 'SPCU', 'SPCH': 'SPCH',
     'SSPC': 'SSPC', 'EWJ': 'MSCI JP', 'EWT': 'MSCI Taiwan', 'EWY': 'MSCI Korea', 'QQQM': 'QQQM',
-    'MU': 'MU', 'SKHY': 'SKHY', 'SMH': 'SMH', 'PSI': 'PSI', 'SOXX': 'SOXX'
+    'MU': 'MU', 'SKHY': 'SKHY', 'SMH': 'SMH', 'PSI': 'PSI', 'SOXX': 'SOXX', 'IWM': 'IWM'
 }
 
 def check_us_stock_market():
@@ -31,10 +50,13 @@ def check_us_stock_market():
     'SPYM', 'FNGB', 'MSFU', 'TSLL', 'NVDU', 'QULL', 'SPXL', 'ROM', 'QLD',
     'SSO', 'UPRO', 'TECL', 'SOXL', 'QQQU', 'UGL', 'GDXU', 'DFEN', 'FNGU', 'MAGX', 
     'IBIT', 'DRAM', 'MARS', 'GGLL', 'KORU', 'UCO', 'USO', 'BNO', 'RAM', 'SPCX', 'SPAX',
-    'SPAL', 'SPCU', 'SPCH', 'SSPC', 'EWJ', 'EWT', 'EWY', 'QQQM', 'MU', 'SKHY', 'SMH', 'PSI', 'SOXX')
+    'SPAL', 'SPCU', 'SPCH', 'SSPC', 'EWJ', 'EWT', 'EWY', 'QQQM', 'MU', 'SKHY', 'SMH', 'PSI', 'SOXX',
+    'IWM')
     i = 0
     alerts = []  # List to store alert messages
     results = []  # List to store results as (ticker, closing price, change percentage, chg_pct_so_far)
+    index_thresholds = load_index_alert_thresholds()
+    index_alerts = []  # Alerts for tickers breaching their configured drawdown threshold
 
     current_date = datetime.now().strftime('%Y-%m-%d')
 
@@ -77,6 +99,14 @@ def check_us_stock_market():
                     prompt = "ALERT: "
                 alert_message = prompt + f"{ticker} ({latest_closing_px}, {change_percentage:.2f}%, {chg_pct_so_far:.2f}%) declined more than {chg_pct_so_far:.2f}% from the highest price: {highest_px:.2f}."
                 alerts.append(alert_message)  # Store the alert message
+
+            threshold = index_thresholds.get(ticker)
+            if threshold is not None and chg_pct_so_far <= -threshold:
+                index_alerts.append(
+                    f"{ticker} is {abs(chg_pct_so_far):.2f}% below its all-time high "
+                    f"{highest_px:.2f} (threshold {threshold:.2f}%). "
+                    f"Close {latest_closing_px:.2f}, daily change {change_percentage:.2f}%."
+                )
         except Exception as e:
             logger.error(f"Error processing {ticker}: {e}")
             
@@ -128,15 +158,11 @@ def check_us_stock_market():
     # Create plain text for alerts
     alerts_text = "\n".join(alerts) if alerts else "No alerts triggered."
 
-    return alerts_text, html_table
+    return alerts_text, html_table, index_alerts
 
 if __name__ == "__main__":
-    alerts, results = check_us_stock_market()
-    
-    # Print alert messages
-    #for message in alerts:
-    #    print(message)
-    
-      # Print each result
+    alerts, results, index_alerts = check_us_stock_market()
+
     print(alerts)
     print(results)
+    print("\n".join(index_alerts))

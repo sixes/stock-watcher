@@ -10,7 +10,7 @@ import send_ses
 
 def lambda_handler(event, context):
 
-    ret, summary = check_us_stock_market()
+    ret, summary, index_alerts = check_us_stock_market()
     ret += "\n\n" + summary
     ret2, summary2 = check_hk_stock_market()
     ret += "\n\n" + ret2 + "\n\n" + summary2
@@ -28,6 +28,13 @@ def lambda_handler(event, context):
     print(event)
     print(summary)
     #resp = send_ses.send_email(today + " stock market monitoring", "", html_body=summary + "\n" + summary2 + "\n" + news)
+    if index_alerts:
+        resp = send_ses.send_email(today + " US index drawdown ALERT", "\n".join(index_alerts) + "\n\n" + ret, summary)
+        if 'ResponseMetadata' in resp and resp['ResponseMetadata']['HTTPStatusCode'] == 200:
+            print("alert email sent successfully")
+        else:
+            print("alert email sent failed")
+
     if cnt > 0:
         resp = send_ses.send_email(today + " ICBC auction market monitoring", ret, auction_table)
         if 'ResponseMetadata' in resp and resp['ResponseMetadata']['HTTPStatusCode'] == 200:
