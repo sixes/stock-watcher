@@ -32,22 +32,24 @@ def fetch_realtime_quotes(tickers):
         if len(fields) < 18:
             continue
         try:
+            prev_close_px = float(fields[3])
             last_px = float(fields[6])
             high_px = float(fields[4])
             quote_date = datetime.strptime(fields[17], "%Y/%m/%d").date()
         except ValueError:
             continue
-        if last_px <= 0:
+        if last_px <= 0 or prev_close_px <= 0:
             continue
-        quotes[ticker] = (quote_date, last_px, high_px)
+        quotes[ticker] = (quote_date, last_px, high_px, prev_close_px)
     return quotes
 
 
 def check_hk_stock_market():
     observe_list = ('00700', '09988', '09618', '03690', '09999', '00300', '02800', '03188', '03074', '02840', '02823', '03110',
-    '03042', '03195', '00100', '02513', '00001', '01113', '00013', '01038', '00006', '02318', '00914', '07747', '07709')
+    '03042', '03195', '00100', '02513', '00001', '01113', '00013', '01038', '00006', '02318', '00914', '07747', '07709', '00388')
     observe_name = ('腾讯', '阿里', '京东', '美团', '网易', '美的', '盈富', '沪深300', 'MS台湾', 'SPDR金', 'A50', '高股息',
-    '比特币', 'SP500', 'MINIMAX', '智谱', '长和', '长实', '和黄', '长江', '电能', '平安', '海螺水泥', '2X SAMSUNG', '2X SK HYNIX')
+    '比特币', 'SP500', 'MINIMAX', '智谱', '长和', '长实', '和黄', '长江', '电能', '平安', '海螺水泥', '2X SAMSUNG', '2X SK HYNIX',
+    '港交所')
     alerts = []  # List to store alert messages
     results = []  # List to store results as (ticker, name, closing price, change percentage, chg_pct_so_far)
     current_date = datetime.now().strftime('%Y-%m-%d')
@@ -63,8 +65,8 @@ def check_hk_stock_market():
 
         quote = quotes.get(ticker)
         if quote and quote[0] > daily.iloc[-1].iat[0]:
-            previous_closing_px = latest_closing_px
             latest_closing_px = quote[1]
+            previous_closing_px = quote[3]
             highest_px = max(highest_px, quote[2])
 
         logger.info(f"latest closing px: {latest_closing_px} ticker: {ticker}")

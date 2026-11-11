@@ -39,7 +39,17 @@ TICKER_TO_NAME = {
     'MARS': 'MARS', 'GGLL': 'GOOG 2X', 'KORU': 'KOR 3X', 'UCO': 'Oil 2X', 'USO': 'USO', 'BNO':'BNO',
     'RMA': 'RAM', 'SPCX': 'SPCX', 'SPAX': 'SPAX', 'SPAL': 'SPAL', 'SPCU': 'SPCU', 'SPCH': 'SPCH',
     'SSPC': 'SSPC', 'EWJ': 'MSCI JP', 'EWT': 'MSCI Taiwan', 'EWY': 'MSCI Korea', 'QQQM': 'QQQM',
-    'MU': 'MU', 'SKHY': 'SKHY', 'SMH': 'SMH', 'PSI': 'PSI', 'SOXX': 'SOXX', 'IWM': 'IWM'
+    'MU': 'MU', 'SKHY': 'SKHY', 'SMH': 'SMH', 'PSI': 'PSI', 'SOXX': 'SOXX', 'IWM': 'IWM', 'MTUM': 'MTUM',
+    'XLY': 'Consumer Discretionary', 'XLP': 'Consumer Staples', 'XLE': 'Energy', 'XLF': 'Financials',
+    'XLV': 'Health Care', 'XLI': 'Industrials', 'XLB': 'Materials', 'XLK': 'IT', 'XLC': 'Comm Services',
+    'XLU': 'Utilities', 'XLRE': 'Real Estate', 'EWJ': 'MSCI Jp', 'JPXN': 'Jpx Nikk 400', 'FLJP': 'FTSE Jp',
+    'DXJ': 'Jpn Hdg Eq', 'EWJV': 'Jp Value', 'V': 'Visa', 'MA': 'Master', 'AXP':'Am Express', 'JPM': 'JPM',
+    'ACWI': 'ACWI', 'ACWX': 'ACWI ex US', 'IEMG': 'EM markets', 'EMXC': 'EM ex CN', 'SPGI': 'SPGI',
+    'MSCI': 'MSCI', 'DIS': 'Disney', 'NDAQ': 'Nasdaq', 'ICE': 'ICE', 'SCHW': 'Schwab', 'MCO': 'Moody',
+    'EFX': 'Equifax', 'EXPGF': 'Experian', 'TRU': 'TransUnion', 'VGT': 'VG Tech', 'VOX': 'VG Comm',
+    'VCR': 'VG discretionary', 'VDC': 'VG Staples', 'VDE': 'VG Energy', 'VFH': 'VG Financials', 'VHT': 'VG Health',
+    'VIS': 'VG Industrials', 'VPU': 'VG Utilities', 'VNQ': 'VG Real Estate', 'MCD': 'MCD', 'CGDV': 'Capital Group Div value',
+    'VFLO': 'Victory FCF', 'SCHG': 'SCHG', 'QUAL': 'QUAL', 'IYW': 'IYW'
 }
 
 def check_us_stock_market():
@@ -51,7 +61,10 @@ def check_us_stock_market():
     'SSO', 'UPRO', 'TECL', 'SOXL', 'QQQU', 'UGL', 'GDXU', 'DFEN', 'FNGU', 'MAGX', 
     'IBIT', 'DRAM', 'MARS', 'GGLL', 'KORU', 'UCO', 'USO', 'BNO', 'RAM', 'SPCX', 'SPAX',
     'SPAL', 'SPCU', 'SPCH', 'SSPC', 'EWJ', 'EWT', 'EWY', 'QQQM', 'MU', 'SKHY', 'SMH', 'PSI', 'SOXX',
-    'IWM')
+    'IWM', 'MTUM', 'XLY', 'XLP', 'XLE', 'XLF', 'XLV', 'XLI', 'XLB', 'XLK', 'XLC', 'XLU', 'XLRE',  
+    'EWJ', 'JPXN', 'FLJP', 'DXJ', 'EWJV', 'V', 'MA', 'AXP', 'JPM', 'ACWI', 'ACWX', 'IEMG', 'EMXC', 
+    'SPGI', 'MSCI', 'DIS', 'NDAQ', 'ICE', 'SCHW', 'MCO', 'EFX', 'EXPGF', 'TRU', 'VGT', 'VOX', 'VCR', 
+    'VDC', 'VDE', 'VFH', 'VHT', 'VIS', 'VPU', 'VNQ', 'MCD', 'CGDV', 'VFLO', 'SCHG', 'QUAL', 'IYW')
     i = 0
     alerts = []  # List to store alert messages
     results = []  # List to store results as (ticker, closing price, change percentage, chg_pct_so_far)
