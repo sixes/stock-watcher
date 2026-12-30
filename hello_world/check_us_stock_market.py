@@ -49,7 +49,8 @@ TICKER_TO_NAME = {
     'EFX': 'Equifax', 'EXPGF': 'Experian', 'TRU': 'TransUnion', 'VGT': 'VG Tech', 'VOX': 'VG Comm',
     'VCR': 'VG discretionary', 'VDC': 'VG Staples', 'VDE': 'VG Energy', 'VFH': 'VG Financials', 'VHT': 'VG Health',
     'VIS': 'VG Industrials', 'VPU': 'VG Utilities', 'VNQ': 'VG Real Estate', 'MCD': 'MCD', 'CGDV': 'Capital Group Div value',
-    'VFLO': 'Victory FCF', 'SCHG': 'SCHG', 'QUAL': 'QUAL', 'IYW': 'IYW'
+    'VFLO': 'Victory FCF', 'SCHG': 'SCHG', 'QUAL': 'QUAL', 'IYW': 'IYW', 'VTI': 'VTI', 'CIBR': 'First Trust Security',
+    'ANT': 'Anthropic'
 }
 
 def check_us_stock_market():
@@ -64,7 +65,8 @@ def check_us_stock_market():
     'IWM', 'MTUM', 'XLY', 'XLP', 'XLE', 'XLF', 'XLV', 'XLI', 'XLB', 'XLK', 'XLC', 'XLU', 'XLRE',  
     'EWJ', 'JPXN', 'FLJP', 'DXJ', 'EWJV', 'V', 'MA', 'AXP', 'JPM', 'ACWI', 'ACWX', 'IEMG', 'EMXC', 
     'SPGI', 'MSCI', 'DIS', 'NDAQ', 'ICE', 'SCHW', 'MCO', 'EFX', 'EXPGF', 'TRU', 'VGT', 'VOX', 'VCR', 
-    'VDC', 'VDE', 'VFH', 'VHT', 'VIS', 'VPU', 'VNQ', 'MCD', 'CGDV', 'VFLO', 'SCHG', 'QUAL', 'IYW')
+    'VDC', 'VDE', 'VFH', 'VHT', 'VIS', 'VPU', 'VNQ', 'MCD', 'CGDV', 'VFLO', 'SCHG', 'QUAL', 'IYW', 'VTI',
+    'CIBR', 'ANT')
     i = 0
     alerts = []  # List to store alert messages
     results = []  # List to store results as (ticker, closing price, change percentage, chg_pct_so_far)
